@@ -5,44 +5,7 @@
   const root = document.documentElement;
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
-  const wait = ms => new Promise(r => setTimeout(r, ms));
   const hasIO = "IntersectionObserver" in window;
-
-  /* ---------- 1. Boot screen (once per visit) ---------- */
-  function boot() {
-    let seen = false;
-    try { seen = sessionStorage.getItem("booted") === "1"; sessionStorage.setItem("booted", "1"); } catch (e) {}
-    const el = $("#boot");
-    if (!el) return Promise.resolve();
-    if (seen) { el.remove(); return Promise.resolve(); }
-
-    const lines = [
-      ['<span class="b-prompt">&gt;</span> dotnet run --project Portfolio', 0],
-      ['  Restoring packages <span class="b-dim">for Portfolio.csproj</span>', 260],
-      ['  Building <span class="b-dim">Portfolio -&gt; bin/Release/net8.0</span>  <span class="b-ok">✓</span>', 300],
-      ['<span class="b-info">info:</span> Now listening on: <span class="b-url">https://montaser.cv</span>', 340],
-      ['<span class="b-info">info:</span> Application started.', 220]
-    ];
-    const out = $(".boot-log", el), bar = $(".boot-bar i", el);
-    let skipped = false;
-    const skip = () => { skipped = true; };
-    addEventListener("keydown", skip, { once: true });
-    el.addEventListener("pointerdown", skip, { once: true });
-
-    return (async () => {
-      for (let i = 0; i < lines.length && !skipped; i++) {
-        await wait(lines[i][1]);
-        const row = document.createElement("div");
-        row.innerHTML = lines[i][0];
-        out.append(row);
-        bar.style.transform = `scaleX(${(i + 1) / lines.length})`;
-      }
-      if (!skipped) await wait(260);
-      el.classList.add("done");
-      await wait(520);
-      el.remove();
-    })();
-  }
 
   /* ---------- 2. Hero entrance: the name decodes like a compiled string ---------- */
   const GLYPHS = "{}[]<>=/#$&*+;:_01ABCDEFabcdef";
@@ -67,10 +30,10 @@
       if (p < 1) requestAnimationFrame(frame); else { node.innerHTML = html; node.removeAttribute("aria-label"); }
     })(start);
   }
-  function heroIn() {
+  function heroIn(withName) {
     root.classList.add("fx-ready");
     const h1 = $(".hero h1");
-    if (h1) decode(h1);
+    if (h1 && withName) decode(h1);
   }
 
   /* ---------- 3. Scroll progress: a thin build bar under the header ---------- */
@@ -191,7 +154,7 @@
 
     // layout changes (language, fonts) move trigger points: recalculate
     const lb = $("#langBtn");
-    if (lb) lb.addEventListener("click", () => setTimeout(() => ScrollTrigger.refresh(), 60));
+    if (lb) document.addEventListener("langchange", () => setTimeout(() => ScrollTrigger.refresh(), 60));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
 
@@ -199,5 +162,7 @@
   if (window.gsap && window.ScrollTrigger) gsapFx();
   else reveals();                                            // no GSAP: CSS reveals still work
   spotlight();
-  boot().then(heroIn);
+  // the boot screen itself is inline in index.html. The name decodes only if it is still hidden behind it.
+  const covered = $("#boot") && !$("#boot").classList.contains("done");
+  (window.booted || Promise.resolve()).then(() => heroIn(covered));
 })();

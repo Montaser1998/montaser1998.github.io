@@ -315,7 +315,7 @@
     build(); started ? play(scene) : show(scene);       // crossed the phone breakpoint: lay it out again
   }, 100); });
   const lb = document.getElementById("langBtn");
-  if (lb) lb.addEventListener("click", () => setTimeout(() => { build(); started ? play(scene) : show(scene); }, 30));
+  if (lb) document.addEventListener("langchange", () => setTimeout(() => { build(); started ? play(scene) : show(scene); }, 30));
 
   build();
   started ? play(0) : show(0);

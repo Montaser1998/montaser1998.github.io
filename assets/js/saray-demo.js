@@ -298,7 +298,7 @@
   const redo = () => { if (tl) tl.kill(); build(); started ? play(scene) : show(scene); };
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { compact === frame.clientWidth < 600 ? fit() : redo(); }, 100); });
   const lb = document.getElementById("langBtn");
-  if (lb) lb.addEventListener("click", () => setTimeout(redo, 30));
+  if (lb) document.addEventListener("langchange", () => setTimeout(redo, 30));
 
   build();
   started ? play(0) : show(0);

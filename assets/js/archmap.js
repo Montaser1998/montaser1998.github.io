@@ -304,7 +304,7 @@
 
   texts();
   const lb = document.getElementById("langBtn");
-  if (lb) lb.addEventListener("click", () => setTimeout(() => {
+  if (lb) document.addEventListener("langchange", () => setTimeout(() => {
     texts();
     const active = arch.querySelector(".chip.active");
     if (active) show(active);                      // the map mirrors with the language: draw the arrows again
