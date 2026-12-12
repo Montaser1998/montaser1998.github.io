@@ -260,6 +260,7 @@
     .cv-row { margin-top: 44px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
     .cv-row p { margin: 0; color: var(--muted); }
 
+    .site-foot .privacy { margin: 8px 0 0; }
     .site-foot { border-top: 1px solid var(--rule); padding: 32px 0; color: var(--muted); font-size: var(--t-sm); }
 
 
@@ -917,6 +918,14 @@
     }
   </style>
   <script>document.documentElement.classList.add("js"); setTimeout(function () { document.documentElement.classList.add("fx-ready"); }, 4500);</script>
+  <!-- Microsoft Clarity: visit statistics, on the live domain only -->
+  <script>
+    if (location.hostname === "montaser.cv") (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zrzkau074r");
+  </script>
 </head>
 <body>
   <div class="boot" id="boot" dir="ltr" aria-hidden="true"><div class="boot-box"><div class="boot-log"></div><div class="boot-bar"><i></i></div></div></div>
@@ -1150,7 +1159,9 @@
   </main>
 
   <footer class="site-foot">
-    <div class="wrap">© <span id="year"></span> <span data-i18n="name">Montaser Al-Joubeh</span></div>
+    <div class="wrap">© <span id="year"></span> <span data-i18n="name">Montaser Al-Joubeh</span>
+      <p class="privacy"><span data-i18n="foot.privacy">This site uses Microsoft Clarity to see how visitors use it.</span> <a href="https://www.microsoft.com/privacy/privacystatement" target="_blank" rel="noopener" data-i18n="foot.privacyLink">Microsoft privacy statement</a></p>
+    </div>
   </footer>
 
 
@@ -1217,6 +1228,7 @@
         "vz.visit": "زيارة موقع Visionizer الرسمي",
         "contact.title": "عندك وظيفة أو نظام بدك تبنيه؟",
         "contact.intro": "الإيميل أسرع طريقة توصلّي فيها. عادةً برد خلال يوم.",
+        "foot.privacy": "بيستخدم الموقع Microsoft Clarity لمعرفة كيف بيتصفحه الزوار.", "foot.privacyLink": "بيان الخصوصية من Microsoft",
         "contact.cv": "السيرة الذاتية", "contact.cvV": "تحميل PDF",
         "copy.idle": "نسخ", "copy.done": "تم النسخ", "copy.doneMsg": "الإيميل صار بالحافظة.", "copy.failBtn": "ما انتسخ", "copy.failMsg": "المتصفح منع النسخ. حدّدتلك الإيميل: اضغط Ctrl+C لتنسخه."
       }
