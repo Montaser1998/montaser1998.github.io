@@ -914,9 +914,17 @@
     }
   </style>
   <script>document.documentElement.classList.add("js"); setTimeout(function () { document.documentElement.classList.add("fx-ready"); }, 4500);</script>
-  <!-- Microsoft Clarity: visit statistics, on the live domain only -->
+  <!-- Microsoft Clarity: visit statistics, on the live domain only.
+       Opening the site once with ?me stops counting this browser; ?me=off counts it again. -->
   <script>
-    if (location.hostname === "montaser.cv") (function(c,l,a,r,i,t,y){
+    window.notCounted = (function () {
+      try {
+        var me = new URLSearchParams(location.search).get("me");
+        if (me === "off") localStorage.removeItem("notCounted"); else if (me !== null) localStorage.setItem("notCounted", "1");
+        return localStorage.getItem("notCounted") === "1";
+      } catch (e) { return false; }
+    })();
+    if (location.hostname === "montaser.cv" && !window.notCounted) (function(c,l,a,r,i,t,y){
       c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
       t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
       y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
@@ -1183,6 +1191,7 @@
   <footer class="site-foot">
     <div class="wrap">© <span id="year"></span> <span data-i18n="name">Montaser Al-Joubeh</span>
       <p class="privacy"><span data-i18n="foot.privacy">This site uses Microsoft Clarity to see how visitors use it.</span> <a href="https://www.microsoft.com/privacy/privacystatement" target="_blank" rel="noopener" data-i18n="foot.privacyLink">Microsoft privacy statement</a></p>
+      <p class="privacy" id="notCountedNote" data-i18n="foot.notCounted" hidden>Visits from this browser are not counted.</p>
     </div>
   </footer>
 
@@ -1251,6 +1260,7 @@
         "contact.title": "عندك وظيفة أو نظام بدك تبنيه؟",
         "contact.intro": "الإيميل أسرع طريقة توصلّي فيها. عادةً برد خلال يوم.",
         "foot.privacy": "بيستخدم الموقع Microsoft Clarity لمعرفة كيف بيتصفحه الزوار.", "foot.privacyLink": "بيان الخصوصية من Microsoft",
+        "foot.notCounted": "زياراتك من هاد المتصفح مش محسوبة.",
         "contact.cv": "السيرة الذاتية", "contact.cvV": "تحميل PDF",
         "copy.idle": "نسخ", "copy.done": "تم النسخ", "copy.doneMsg": "الإيميل صار بالحافظة.", "copy.failBtn": "ما انتسخ", "copy.failMsg": "المتصفح منع النسخ. حدّدتلك الإيميل: اضغط Ctrl+C لتنسخه."
       }
@@ -1477,6 +1487,7 @@
     }), { rootMargin: "-40% 0px -55% 0px" });
     $$("main section[id]").forEach(s => obs.observe(s));
 
+    $("#notCountedNote").hidden = !window.notCounted;
     $("#year").textContent = new Date().getFullYear();
     applyLang(true);
   })();
@@ -1491,5 +1502,6 @@
 <script src="assets/js/erp-demo.js" defer></script>
 <script src="assets/js/plan-demo.js" defer></script>
 <script src="assets/js/effects.js" defer></script>
+<script src="assets/js/track.js" defer></script>
 </body>
 </html>
