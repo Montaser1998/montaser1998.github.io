@@ -47,7 +47,7 @@
   /* ---------- 2. Hero entrance: the name decodes like a compiled string ---------- */
   const GLYPHS = "{}[]<>=/#$&*+;:_01ABCDEFabcdef";
   function decode(node) {
-    const text = node.textContent;
+    const text = node.textContent, html = node.innerHTML;
     if (root.lang === "ar" || !text) return;                // Arabic letters must stay joined: no scramble
     const chars = [...text], start = performance.now(), dur = 1800, tick = 55;   // slower reveal, glyphs change every 70ms
     let last = 0, shown = "";
@@ -58,9 +58,13 @@
         last = now;
         const settled = p * chars.length * 1.1;
         shown = chars.map((c, i) => (c === " " || c === "-" || settled > i + 1) ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join("");
-        node.textContent = shown;
+        // each word in its own nowrap span, so "Al-Joubeh" never breaks at its hyphen
+        node.replaceChildren(...shown.split(" ").flatMap((w, i) => {
+          const s = document.createElement("span"); s.className = "nb"; s.textContent = w;
+          return i ? [" ", s] : [s];
+        }));
       }
-      if (p < 1) requestAnimationFrame(frame); else { node.textContent = text; node.removeAttribute("aria-label"); }
+      if (p < 1) requestAnimationFrame(frame); else { node.innerHTML = html; node.removeAttribute("aria-label"); }
     })(start);
   }
   function heroIn() {
