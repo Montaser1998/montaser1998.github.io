@@ -81,24 +81,32 @@
   });
 
   // ---- layout
-  let vw = 0, vh = 0, dpr = 1, bgReady = false, started = 0, introDone = false;
+  /* Phones have no later shapes, so the face is drawn inside the portrait itself: it scrolls with the page,
+     stays inside the rounded frame, and cannot drift when the browser bar shows or hides. */
+  const wall = document.createElement("canvas"), wctx = wall.getContext("2d");
+  let vw = 0, vh = 0, dpr = 1, size = 480, local = false, started = 0, introDone = false;
   function layout() {
     dpr = Math.min(devicePixelRatio || 1, 2); vw = innerWidth; vh = innerHeight;
-    layer.width = Math.round(vw * dpr); layer.height = Math.round(vh * dpr);
+    local = vw <= 640;
+    layer.style.display = local ? "none" : "";
+    layer.width = local ? 1 : Math.round(vw * dpr); layer.height = local ? 1 : Math.round(vh * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const r = portrait.getBoundingClientRect(), size = r.width || 480, cell = size / N;
-    portrait.width = Math.round(size * dpr); portrait.height = Math.round(size * dpr);
-    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // the portrait canvas keeps only the code wall that stays behind
-    pctx.fillStyle = "#0E1622"; pctx.fillRect(0, 0, size, size);
-    pctx.font = `500 ${cell * 1.05}px "IBM Plex Mono", Consolas, monospace`; pctx.textAlign = "center"; pctx.textBaseline = "middle";
-    pctx.fillStyle = SOURCE;
+    size = portrait.getBoundingClientRect().width || 480;
+    const cell = size / N;
+    // the code wall that stays behind, kept aside so each frame can start from it
+    wall.width = portrait.width = Math.round(size * dpr); wall.height = portrait.height = Math.round(size * dpr);
+    wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    wctx.fillStyle = "#0E1622"; wctx.fillRect(0, 0, size, size);
+    wctx.font = `500 ${cell * 1.05}px "IBM Plex Mono", Consolas, monospace`; wctx.textAlign = "center"; wctx.textBaseline = "middle";
+    wctx.fillStyle = SOURCE;
     for (let y = 0; y < N; y++) for (let x = Math.round(N * .44); x < N; x++) {
       if (used.has(y * N + x)) continue;
-      pctx.globalAlpha = Math.min(1, Math.max(0, (x - N * .44) / (N * .4))) * .38;
-      pctx.fillText(wallChar(x, y), (x + .5) * cell, (y + .5) * cell);
+      wctx.globalAlpha = Math.min(1, Math.max(0, (x - N * .44) / (N * .4))) * .38;
+      wctx.fillText(wallChar(x, y), (x + .5) * cell, (y + .5) * cell);
     }
-    pctx.globalAlpha = 1; bgReady = true;
+    wctx.globalAlpha = 1;
+    pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.drawImage(wall, 0, 0);
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0); pctx.textAlign = "center"; pctx.textBaseline = "middle";
   }
 
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -137,8 +145,9 @@
   function draw(now) {
     raf = 0;
     const t0 = now - started;
-    const R0 = near(portrait.getBoundingClientRect()), c0 = R0.width / N;
-    const morphOn = vw > 640, idle = now - lastScroll > 140;
+    const pr = portrait.getBoundingClientRect();
+    const R0 = local ? { left: 0, top: 0, width: size, height: size } : near(pr), c0 = R0.width / N;
+    const morphOn = !local, idle = now - lastScroll > 140;
     const dt = Math.min(.1, Math.max(0, (now - lastDraw) / 1000)); lastDraw = now;
     const toEnd = document.documentElement.scrollHeight - vh - scrollY;      // px left before the page ends
     let settling = false;
@@ -148,7 +157,11 @@
       if (follow(flow[i], q.top, i === slots.length - 1 && q.top < vh && toEnd < 8, idle, dt)) settling = true;
       return { r: near(q), t: clamp(flow[i].t) };
     });
-    ctx.clearRect(0, 0, vw, vh);
+    const g = local ? pctx : ctx;
+    if (local) { pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.drawImage(wall, 0, 0); pctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    else ctx.clearRect(0, 0, vw, vh);
+    const px = local ? pointer.x - pr.left : pointer.x, py = local ? pointer.y - pr.top : pointer.y;
+    const W = local ? size : vw, H = local ? size : vh;
     let moving = false, anyMorph = false, font = "";
     for (const p of P) {
       // 1) position in the face (with the intro flight)
@@ -173,21 +186,21 @@
         if (m > .5) color = LEVEL[sh.l];
         alpha = 1 - .6 * Math.sin(Math.PI * m);                              // faint in flight, so text under it stays readable
       });
-      if (Y < -40 || Y > vh + 40 || X < -40 || X > vw + 40) continue;
+      if (Y < -40 || Y > H + 40 || X < -40 || X > W + 40) continue;
       // the pointer scatters characters while they sit in the face
       if (k === 1 && !anyMorph) {
-        const d = Math.hypot(X - pointer.x, Y - pointer.y), Rr = R0.width * .12;
-        if (pointer.active && d < Rr) { const f = (1 - d / Rr) * 2.2; p.vx += (X - pointer.x) / (d || 1) * f; p.vy += (Y - pointer.y) / (d || 1) * f; }
+        const d = Math.hypot(X - px, Y - py), Rr = R0.width * .12;
+        if (pointer.active && d < Rr) { const f = (1 - d / Rr) * 2.2; p.vx += (X - px) / (d || 1) * f; p.vy += (Y - py) / (d || 1) * f; }
       }
       p.vx = (p.vx - p.ox * .08) * .82; p.vy = (p.vy - p.oy * .08) * .82; p.ox += p.vx; p.oy += p.vy;
       if (Math.abs(p.ox) + Math.abs(p.oy) + Math.abs(p.vx) + Math.abs(p.vy) > .05) moving = true; else p.ox = p.oy = p.vx = p.vy = 0;
       const fnt = `700 ${Math.round(size * 2) / 2}px "IBM Plex Mono", Consolas, monospace`;
-      if (fnt !== font) ctx.font = font = fnt;
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
-      ctx.fillText(p.ch, X, Y);
+      if (fnt !== font) g.font = font = fnt;
+      g.globalAlpha = alpha;
+      g.fillStyle = color;
+      g.fillText(p.ch, X, Y);
     }
-    ctx.globalAlpha = 1;
+    g.globalAlpha = 1;
     if (!moving && !introDone) { introDone = true; portrait.dataset.state = "formed"; startShimmer(); }
     if ((moving || settling) && !raf) raf = requestAnimationFrame(draw);
   }

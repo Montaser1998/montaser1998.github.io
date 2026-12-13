@@ -18,7 +18,7 @@
     [/linkedin\.com/, "click_linkedin"], [/github\.com/, "click_github"], [/visionizer\.app/, "click_visionizer"]
   ];
   const CONTACT = ["click_whatsapp", "click_email", "copy_email", "click_linkedin", "download_cv"];
-  const DEMOS = { thumbs: "demo_clinic", sarayTabs: "demo_saray", erpTabs: "demo_taqneen", planTabs: "demo_visionizer", endpoints: "demo_api_console" };
+  const DEMOS = { thumbs: "demo_clinic", sarayTabs: "demo_saray", erpTabs: "demo_taqneen", planTabs: "demo_visionizer", endpoints: "demo_console" };
   const action = name => { once(name); if (CONTACT.includes(name)) once("contact_or_cv"); };
 
   // capture phase: the demos rebuild their tabs on click, so look at the target before they do

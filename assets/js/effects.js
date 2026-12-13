@@ -12,22 +12,34 @@
   function decode(node) {
     const text = node.textContent, html = node.innerHTML;
     if (root.lang === "ar" || !text) return;                // Arabic letters must stay joined: no scramble
-    const chars = [...text], start = performance.now(), dur = 1800, tick = 55;   // slower reveal, glyphs change every 70ms
-    let last = 0, shown = "";
+    const start = performance.now(), dur = 1800, tick = 55;
+    let last = 0;
     node.setAttribute("aria-label", text);
+    node.style.minHeight = node.offsetHeight + "px";            // glyphs are wider or narrower than letters: keep the block still
+    // the words are built once, each in a nowrap span; later ticks only change the text inside them,
+    // so the heading is never torn down and rebuilt (that also keeps session recordings clean)
+    const words = text.trim().split(/\s+/).map(w => {
+      const s = document.createElement("span"); s.className = "nb";
+      const t = document.createTextNode(w); s.append(t);
+      return { w: [...w], t };
+    });
+    node.replaceChildren(...words.flatMap((x, i) => i ? [" ", x.t.parentNode] : [x.t.parentNode]));
+    const total = words.reduce((n, x) => n + x.w.length + 1, 0);
+    const finish = () => { node.innerHTML = html; node.removeAttribute("aria-label"); node.style.minHeight = ""; };
     (function frame(now) {
+      if (!words[0].t.isConnected) return node.style.minHeight = "";   // the language changed mid-way: leave the new text alone
       const p = Math.min(1, (now - start) / dur);
       if (now - last >= tick || p === 1) {
         last = now;
-        const settled = p * chars.length * 1.1;
-        shown = chars.map((c, i) => (c === " " || c === "-" || settled > i + 1) ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join("");
-        // each word in its own nowrap span, so "Al-Joubeh" never breaks at its hyphen
-        node.replaceChildren(...shown.split(" ").flatMap((w, i) => {
-          const s = document.createElement("span"); s.className = "nb"; s.textContent = w;
-          return i ? [" ", s] : [s];
-        }));
+        const settled = p * total * 1.1;
+        let i = 0;
+        for (const x of words) {
+          const next = x.w.map(c => (c === "-" || settled > ++i) ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join("");
+          if (x.t.data !== next) x.t.data = next;
+          i++;
+        }
       }
-      if (p < 1) requestAnimationFrame(frame); else { node.innerHTML = html; node.removeAttribute("aria-label"); }
+      if (p < 1) requestAnimationFrame(frame); else finish();
     })(start);
   }
   function heroIn(withName) {
