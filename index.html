@@ -230,10 +230,11 @@
 
     /* Project */
     .project-head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); align-items: end; margin-bottom: 32px; }
-    .maker { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 16px; color: var(--muted); }
+    .maker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; color: var(--muted); }
     /* logo has a white background, so it always sits on a white chip */
     .logo-chip { display: inline-flex; align-items: center; background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 4px 8px; }
-    .logo-chip img { height: 56px; width: auto; }
+    .logo-chip { flex: none; }
+    .logo-chip img { height: 56px; width: auto; max-width: none; object-fit: contain; }
     /* View IT's four brand colours, used once: a thin bar on top of the product screen */
     .stage::before { content: ""; display: block; height: 4px; background: linear-gradient(90deg, #2F6FD6 0 25%, #3BAA35 25% 50%, #F5B70A 50% 75%, #E2332A 75%); transform: scaleX(var(--bar, 1)); transform-origin: left; }
     .demo-tag { display: inline-block; white-space: nowrap; margin-inline-start: 4px; padding: 4px 8px; line-height: 1; border-radius: 4px; border: 1px solid var(--pist); color: var(--pist); font-size: var(--t-sm); }
@@ -421,6 +422,9 @@
     [data-theme="dark"] .d-scrim { background: rgba(5,10,18,.6); }
     [data-theme="dark"] .d-logo { background: #fff; border-radius: 8px; padding: 4px 8px; }
     .demo-frame { position: relative; overflow: hidden; background: var(--d-bg); }
+    /* holds the demo's space until it is built near the screen (phones get the tall layout) */
+    .demo-frame:empty { aspect-ratio: 16 / 9; }
+    @media (max-width: 640px) { .demo-frame:empty { aspect-ratio: 9 / 16; } }
     .d-app { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex;
              background: var(--d-bg); color: var(--d-ink); font-size: 13px; line-height: 1.4; text-align: start; }
     .d-app * { box-sizing: border-box; }
@@ -1135,7 +1139,7 @@
         <div class="project-two" id="saray">
           <div class="project-head">
             <div>
-              <div class="maker"><span class="logo-chip saray"><img src="assets/saray/logo.webp" alt="Saray Studio" width="180" height="291"></span><span class="demo-tag" data-i18n="saray.demo">Sample data</span></div>
+              <div class="maker"><span class="logo-chip saray"><img src="assets/saray/logo-128.webp" alt="Saray Studio" width="79" height="128"></span><span class="demo-tag" data-i18n="saray.demo">Sample data</span></div>
               <h2 data-i18n="saray.title">Saray Studio: CRM for a photography studio</h2>
               <p class="intro" data-i18n="saray.intro">Customers book their session on the website, and the studio follows the booking, the deposit, the invoice and the profit from one admin panel, in Arabic and English. The demo follows one booking from start to end, on the system's real screens, with sample data.</p>
               <p class="my-role" data-i18n="saray.role">I built it on my own, from the database to the interface.</p>
@@ -1153,7 +1157,7 @@
         <div class="project-two" id="taqneen-erp">
           <div class="project-head">
             <div>
-              <div class="maker"><span class="logo-chip erp"><img src="assets/taqneen-logo.png" width="314" height="266" alt="Taqneen Software"></span><span data-i18n="erp.by">Taqneen Software's product</span><span class="demo-tag" data-i18n="erp.demo">Sample data</span></div>
+              <div class="maker"><span class="logo-chip erp"><img src="assets/taqneen-logo-112.webp" width="132" height="112" alt="Taqneen Software"></span><span data-i18n="erp.by">Taqneen Software's product</span><span class="demo-tag" data-i18n="erp.demo">Sample data</span></div>
               <h2 data-i18n="erp.title">TaqneenERP: an HR system on mobile and web</h2>
               <p class="intro" data-i18n="erp.intro">Employees check in and send their requests from a mobile app, each request goes to the right managers, and HR follows the day on a dashboard. I drew the demo below for this page, with made-up names and numbers.</p>
               <p class="my-role" data-i18n="erp.role">I worked on it as a software engineer at Taqneen: the Flutter app, the .NET API with the approval workflow, and the Angular dashboard.</p>
@@ -1455,7 +1459,7 @@
       const lb = $("#langBtn");
       lb.textContent = lang === "ar" ? "English" : "عربي";
       lb.lang = lang === "ar" ? "en" : "ar";
-      lb.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل إلى العربية");
+      lb.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "عربي، اعرض الموقع بالعربية");
       document.title = lang === "ar" ? "منتصر الجعبة، مطوّر .NET" : "Montaser Al-Joubeh, .NET developer";
       $("#skillsList").innerHTML = SKILLS.map(c => `<dt>${bidi(c[lang])}</dt><dd>${c.items.map(i => `<span>${esc(i)}</span>`).join("")}</dd>`).join("");
       $("#softList").innerHTML = SOFT[lang].map(s => `<li>${bidi(s)}</li>`).join("");

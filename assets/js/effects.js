@@ -122,8 +122,9 @@
     const batch = (sel, { y = 14, d = .6, s = .06, edge = "-10%" } = {}) => {
       const els = $$(sel).filter(e => !e.closest(".hero"));
       if (!els.length) return;
-      gsap.set(els, { autoAlpha: 0, y });
-      const show = b => gsap.to(b, { autoAlpha: 1, y: 0, duration: d, ease: "power2.out", stagger: s, overwrite: true });
+      // opacity only, never visibility: hidden, so headings and links stay in the page outline for screen readers
+      gsap.set(els, { opacity: 0, y });
+      const show = b => gsap.to(b, { opacity: 1, y: 0, duration: d, ease: "power2.out", stagger: s, overwrite: true });
       if (!hasIO) { show(els); return; }
       // watch the element itself, not a precomputed scroll position: on a tall window the
       // page can end before that position, and the last rows would stay hidden
@@ -137,7 +138,7 @@
     batch(".section h2, .section .intro");
     batch(".services li, .services-cta", { s: .08 });
     batch(".facts dt, .facts dd", { y: 6, d: .9, s: .1 });
-    gsap.set(".timeline li", { autoAlpha: 0, y: 10 });
+    gsap.set(".timeline li", { opacity: 0, y: 10 });
     batch("#skillsList dt", { s: .08 });
     batch("#skillsList dd span, .section .tag", { y: 8, d: .35, s: .018 });
     batch("#skills ul li", { s: .05 });
@@ -155,13 +156,13 @@
           const reach = tl.offsetHeight * o.p;
           items.forEach(li => li.classList.toggle("lit", li.offsetTop <= reach + 12));
         } });
-        gsap.to(items, { autoAlpha: 1, y: 0, duration: .8, ease: "power2.out", stagger: .4, overwrite: true });
+        gsap.to(items, { opacity: 1, y: 0, duration: .8, ease: "power2.out", stagger: .4, overwrite: true });
       } });
     }
 
     // the project: View IT's colour bar draws across, then the screen settles in
     $$(".stage").forEach(stage => gsap.timeline({ scrollTrigger: { trigger: stage, start: "top 85%", once: true } })
-      .fromTo(stage, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: .8, ease: "power3.out" })
+      .fromTo(stage, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: .8, ease: "power3.out" })
       .fromTo(stage, { "--bar": 0 }, { "--bar": 1, duration: .9, ease: "power2.inOut" }, "-=.5"));
 
     // layout changes (language, fonts) move trigger points: recalculate

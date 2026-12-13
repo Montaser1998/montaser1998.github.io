@@ -7,7 +7,7 @@
   const frame = document.getElementById("sarayFrame"), tabsEl = document.getElementById("sarayTabs");
   if (!frame || !tabsEl) return;
   const root = document.documentElement, gsap = window.gsap;
-  let W = 960, H = 540, compact = false;
+  let W = 960, H = 540, compact = false, built = false;
 
   const L = {
     en: {
@@ -75,6 +75,7 @@
   let lang = "en", scene = 0, tl = null, inView = false, started = false;
 
   function build() {
+    built = true;
     lang = root.lang === "ar" ? "ar" : "en";
     compact = frame.clientWidth < 600; W = compact ? 360 : 960; H = compact ? 640 : 540;
     const t = L[lang], dir = lang === "ar" ? "rtl" : "ltr";
@@ -86,7 +87,7 @@
     frame.innerHTML = `
     <div class="d-app${compact ? " d-compact" : ""}" style="width:${W}px;height:${H}px" dir="${dir}">
       <aside class="d-side">
-        <div class="s-brand"><img src="assets/saray/logo.webp" alt=""><b dir="ltr">Saray <i>Studio</i></b></div>
+        <div class="s-brand"><img src="assets/saray/logo-128.webp" width="79" height="128" alt=""><b dir="ltr">Saray <i>Studio</i></b></div>
         ${t.nav.map((n, i) => `<div class="d-nav" data-i="${i}">${svg(ICON[i])}<span>${n}</span></div>`).join("")}
       </aside>
       <div class="d-main">
@@ -94,7 +95,7 @@
         <div class="d-body">
 
           <section class="d-scene s-site" data-s="0">
-            <header><img src="assets/saray/logo.webp" alt="">${t.menu.map((m, i) => `<span${i === 4 ? ' class="on"' : ""}>${m}</span>`).join("")}<b>${t.bookNow}</b></header>
+            <header><img src="assets/saray/logo-128.webp" width="79" height="128" alt="">${t.menu.map((m, i) => `<span${i === 4 ? ' class="on"' : ""}>${m}</span>`).join("")}<b>${t.bookNow}</b></header>
             <div class="s-steps">
               <div class="s-pk"><h4><i>1</i>${t.step[0]}</h4><div>${t.pk.map((p, i) => `<div class="s-pack" data-n="${i}"><b>${p[0]}</b><small>${p[1]}</small><em>${amt(p[2])}</em></div>`).join("")}</div></div>
               <div class="s-cal"><h4><i>2</i>${t.step[1]}<small>${t.month}</small></h4><div>${t.wd.map(d => `<small>${d}</small>`).join("")}${days((c, d, out) => `<span data-c="${c}"${out || c < 14 || c % 7 === 5 ? ' class="off"' : ""}>${d}</span>`)}</div></div>
@@ -176,6 +177,7 @@
   function state(tone) { const b = $(".s-state"); b.textContent = L[lang].st[tone]; b.className = `d-badge s-state ${tone}`; }
   // switch to a scene in its starting state
   function show(i) {
+    if (!built) build();
     $$(".d-scene").forEach((sc, k) => sc.classList.toggle("on", k === i));
     $$(".d-nav").forEach((n, k) => n.classList.toggle("on", k === NAV[i]));
     tabsEl.querySelectorAll(".thumb").forEach((b, k) => b.setAttribute("aria-selected", k === i));
@@ -300,6 +302,13 @@
   const lb = document.getElementById("langBtn");
   if (lb) document.addEventListener("langchange", () => setTimeout(redo, 30));
 
-  build();
-  started ? play(0) : show(0);
+  // built when it comes near the screen, not with the page: four demos at once kept a phone busy for seconds
+  if ("IntersectionObserver" in window) {
+    const near = new IntersectionObserver(es => {
+      if (!es[0].isIntersecting) return;
+      near.disconnect();
+      if (!built) show(scene);
+    }, { rootMargin: "100% 0px" });
+    near.observe(frame);
+  } else { build(); started ? play(0) : show(0); }
 })();

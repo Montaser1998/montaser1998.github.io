@@ -8,7 +8,7 @@
   const frame = document.getElementById("demoFrame"), tabsEl = document.getElementById("thumbs");
   if (!frame || !tabsEl) return;
   const root = document.documentElement, gsap = window.gsap;
-  let W = 960, H = 540, compact = false;
+  let W = 960, H = 540, compact = false, built = false;
 
   const L = {
     en: {
@@ -99,6 +99,7 @@
   let lang = "en", scene = 0, tl = null, inView = false, started = false;
 
   function build() {
+    built = true;
     lang = root.lang === "ar" ? "ar" : "en";
     compact = frame.clientWidth < 600; W = compact ? 360 : 960; H = compact ? 640 : 540;
     const t = L[lang], dir = lang === "ar" ? "rtl" : "ltr";
@@ -200,6 +201,7 @@
   function badge(sel, key, tone) { const b = $(sel); b.textContent = L[lang][key]; b.className = `d-badge ${sel.slice(1)} ${tone}`; }
   // switch to a scene in its starting state
   function show(i) {
+    if (!built) build();
     $$(".d-scene").forEach((sc, k) => sc.classList.toggle("on", k === i));
     $$(".d-nav").forEach((n, k) => n.classList.toggle("on", k === NAV[i]));
     tabsEl.querySelectorAll(".thumb").forEach((b, k) => b.setAttribute("aria-selected", k === i));
@@ -317,6 +319,13 @@
   const lb = document.getElementById("langBtn");
   if (lb) document.addEventListener("langchange", () => setTimeout(() => { build(); started ? play(scene) : show(scene); }, 30));
 
-  build();
-  started ? play(0) : show(0);
+  // built when it comes near the screen, not with the page: four demos at once kept a phone busy for seconds
+  if ("IntersectionObserver" in window) {
+    const near = new IntersectionObserver(es => {
+      if (!es[0].isIntersecting) return;
+      near.disconnect();
+      if (!built) show(scene);
+    }, { rootMargin: "100% 0px" });
+    near.observe(frame);
+  } else { build(); started ? play(0) : show(0); }
 })();
